@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 12,
- "updatedAt": "2026-11-28T23:18:42.382Z",
+ "version": 13,
+ "updatedAt": "2026-11-28T23:20:09.661Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -36,7 +36,7 @@
   "logo": null
  },
  "banner": {
-  "active": true,
+  "active": false,
   "text": "Il faut payer. Tu ne comprends toujours pas?",
   "level": "info"
  },
@@ -490,6 +490,10 @@
   },
   {
    "at": "2026-11-28T23:18:42.382Z",
+   "what": "Modification : annonce"
+  },
+  {
+   "at": "2026-11-28T23:20:09.661Z",
    "what": "Modification : annonce"
   }
  ]
