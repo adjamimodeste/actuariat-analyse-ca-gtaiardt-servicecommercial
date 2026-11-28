@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 8,
- "updatedAt": "2026-11-28T21:58:42.134Z",
+ "version": 9,
+ "updatedAt": "2026-11-28T23:12:36.630Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -36,7 +36,7 @@
   "logo": null
  },
  "banner": {
-  "active": false,
+  "active": true,
   "text": "Il faut payer.",
   "level": "warn"
  },
@@ -474,6 +474,10 @@
   },
   {
    "at": "2026-11-28T21:58:42.134Z",
+   "what": "Modification : annonce"
+  },
+  {
+   "at": "2026-11-28T23:12:36.630Z",
    "what": "Modification : annonce"
   }
  ]
