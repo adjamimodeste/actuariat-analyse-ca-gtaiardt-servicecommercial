@@ -1,0 +1,40 @@
+{
+ "app": "GTA-Analyse-CA",
+ "version": 1,
+ "updatedAt": null,
+ "status": {
+  "mode": "actif"
+ },
+ "access": {
+  "required": false,
+  "secret": null,
+  "hours": 10
+ },
+ "admin": {
+  "secret": {
+   "salt": "KdjqwrcBntfOu1VJhfCOiQ==",
+   "iter": 150000,
+   "hash": "76d7cbd95442168cceaa8962dd161272b3c049a7092ce7f7d749635ef395e730"
+  }
+ },
+ "identity": {
+  "company": "GTA ASSURANCES",
+  "logo": null
+ },
+ "banner": {
+  "active": false,
+  "text": "",
+  "level": "info"
+ },
+ "referentiel": {
+  "points": null,
+  "branches": null
+ },
+ "github": {
+  "owner": "",
+  "repo": "",
+  "branch": "main",
+  "path": "config.json"
+ },
+ "journal": []
+}
