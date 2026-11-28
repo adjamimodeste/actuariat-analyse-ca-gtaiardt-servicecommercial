@@ -1,9 +1,19 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 1,
- "updatedAt": null,
+ "version": 2,
+ "updatedAt": "2026-11-28T21:47:49.871Z",
  "status": {
-  "mode": "actif"
+  "mode": "actif",
+  "from": "",
+  "reprise": "",
+  "suspendu": {
+   "title": "Service momentanément indisponible",
+   "text": "Payer votre abonnement"
+  },
+  "maintenance": {
+   "title": "Maintenance en cours",
+   "text": "L'outil est en cours de mise à jour et sera de nouveau disponible prochainement.\nMerci de votre compréhension."
+  }
  },
  "access": {
   "required": false,
@@ -27,14 +37,416 @@
   "level": "info"
  },
  "referentiel": {
-  "points": null,
-  "branches": null
+  "points": [
+   {
+    "code": 1001,
+    "nom": "Bureau Direct Siège",
+    "sec": "DIRECT",
+    "canal": "Bureaux directs"
+   },
+   {
+    "code": 1002,
+    "nom": "Bureau Direct d'Assivito",
+    "sec": "DIRECT",
+    "canal": "Bureaux directs"
+   },
+   {
+    "code": 1004,
+    "nom": "Bureau Direct d'Adidogomé",
+    "sec": "DIRECT",
+    "canal": "Bureaux directs"
+   },
+   {
+    "code": 1006,
+    "nom": "Bureau Direct de Dekon",
+    "sec": "DIRECT",
+    "canal": "Bureaux directs"
+   },
+   {
+    "code": 1508,
+    "nom": "Bur. Direct Transport Routier",
+    "sec": "DIRECT",
+    "canal": "Bureaux directs"
+   },
+   {
+    "code": 1005,
+    "nom": "Agence Bancaire BATG",
+    "sec": "DIRECT",
+    "canal": "Bancassurance"
+   },
+   {
+    "code": 1007,
+    "nom": "Bureau Direct Courtage",
+    "sec": "DIRECT",
+    "canal": "Bureaux directs"
+   },
+   {
+    "code": 1008,
+    "nom": "Agence Bancaire CORIS BANK TOG",
+    "sec": "DIRECT",
+    "canal": "Bancassurance"
+   },
+   {
+    "code": 1009,
+    "nom": "Agence Bancaire ORABANK TOG",
+    "sec": "DIRECT",
+    "canal": "Bancassurance"
+   },
+   {
+    "code": 1010,
+    "nom": "Agence Bancaire IB BANK",
+    "sec": "DIRECT",
+    "canal": "Bancassurance"
+   },
+   {
+    "code": 1012,
+    "nom": "Agence Bancaire Ecobank",
+    "sec": "DIRECT",
+    "canal": "Bancassurance"
+   },
+   {
+    "code": null,
+    "nom": "Agence Bancaire BOA",
+    "sec": "DIRECT",
+    "canal": "Bancassurance"
+   },
+   {
+    "code": null,
+    "nom": "Agence Bancaire BIA",
+    "sec": "DIRECT",
+    "canal": "Bancassurance"
+   },
+   {
+    "code": 1507,
+    "nom": "Agence Bancaire UTB",
+    "sec": "DIRECT",
+    "canal": "Bancassurance"
+   },
+   {
+    "code": 1201,
+    "nom": "Bureau Direct de Kara",
+    "sec": "DIRECT",
+    "canal": "Bureaux directs"
+   },
+   {
+    "code": 1502,
+    "nom": "Agence Générale Dapaong",
+    "sec": "DIRECT",
+    "canal": "Agents généraux"
+   },
+   {
+    "code": 1503,
+    "nom": "Agence Générale Sokodé",
+    "sec": "DIRECT",
+    "canal": "Agents généraux"
+   },
+   {
+    "code": 1504,
+    "nom": "Agence Générale Atakpamé",
+    "sec": "DIRECT",
+    "canal": "Agents généraux"
+   },
+   {
+    "code": 1505,
+    "nom": "Agence Générale Kpalimé",
+    "sec": "DIRECT",
+    "canal": "Agents généraux"
+   },
+   {
+    "code": 1506,
+    "nom": "Agence Générale Notsè",
+    "sec": "DIRECT",
+    "canal": "Agents généraux"
+   },
+   {
+    "code": 1512,
+    "nom": "Agence Générale du Port",
+    "sec": "DIRECT",
+    "canal": "Agents généraux"
+   },
+   {
+    "code": 1513,
+    "nom": "Agence Générale de Bè",
+    "sec": "DIRECT",
+    "canal": "Agents généraux"
+   },
+   {
+    "code": 1514,
+    "nom": "Agence Générale d'Adétikopé",
+    "sec": "DIRECT",
+    "canal": "Agents généraux"
+   },
+   {
+    "code": 2002,
+    "nom": "ASK Africa SA",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2003,
+    "nom": "AFRICAINE DE COURTAGE D'ASS(ACA)",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2004,
+    "nom": "CAREAS INTERNATIONAL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2006,
+    "nom": "AFRIQUE ENVERGURE",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2007,
+    "nom": "IGERCO",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2009,
+    "nom": "SGIC",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2011,
+    "nom": "SOCAR TOGO",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2012,
+    "nom": "GCA",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2013,
+    "nom": "La PROTECTRICE",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2014,
+    "nom": "SIAR SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2017,
+    "nom": "SAECO ASSURANCES",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2020,
+    "nom": "LC ASSURANCES",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2026,
+    "nom": "ASCOMA",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2032,
+    "nom": "ARIA-TOGO",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2033,
+    "nom": "SGCAR",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2034,
+    "nom": "SECURIS SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2035,
+    "nom": "BELLIS COURTAGE ASS (BCA SARL)",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2036,
+    "nom": "LORICA SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2037,
+    "nom": "LA PRUNELLE ASSURANCE SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2038,
+    "nom": "BC2A SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2039,
+    "nom": "S2CA SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2040,
+    "nom": "OLEA TOGO",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2041,
+    "nom": "CARAFE TOGO",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2042,
+    "nom": "SERENA COURTAGE ASSURANCE",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2044,
+    "nom": "ANOS SARL - U",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2045,
+    "nom": "ASSUR-INVEST SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2048,
+    "nom": "AFRIK ASSURANCES",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2049,
+    "nom": "AMAZ GROUPE SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2050,
+    "nom": "PRIMUS COURTIER SARL - U",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2051,
+    "nom": "SCAT SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2052,
+    "nom": "CCM SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2053,
+    "nom": "ADVISE ASSURANCES SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2054,
+    "nom": "BTF COURTAGE D'ASSURANCES SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2055,
+    "nom": "EYRAM INSURANCE CONSULTING",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2056,
+    "nom": "KIRENE ASSURANCES",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2057,
+    "nom": "LE SOLIDAIRE SARL",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2058,
+    "nom": "LOGIC LOGISTICS TOGO",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2059,
+    "nom": "AFRICA BROKER'S CIE",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   },
+   {
+    "code": 2060,
+    "nom": "Le COURTIER",
+    "sec": "COURTAGE",
+    "canal": "Courtiers"
+   }
+  ],
+  "branches": [
+   " Accidents Corporels",
+   " Santé",
+   "Assurances Assistance Voyage",
+   "Automobile",
+   "Autres Dommages aux Biens",
+   "Incendies, expolosions, Foudre",
+   "Matières de Construction",
+   "Pertes d'exploitation",
+   "Responsabilité Civile",
+   "Transport Aèrien",
+   "Transports Maritimes",
+   "Transports Terrestres"
+  ]
+ },
+ "rules": {
+  "mesure": "CA_TECH",
+  "troRouge": 0.8,
+  "troVert": 1,
+  "baisse": -0.1,
+  "concentration": 0.2,
+  "grosseAffaire": 0.1,
+  "encaissement": 0.7,
+  "budgetMin": 0.002,
+  "inactivite": 20
  },
  "github": {
-  "owner": "",
-  "repo": "",
+  "owner": "adjamimodeste",
+  "repo": "actuariat-analyse-ca-gtaiardt-servicecommercial",
   "branch": "main",
   "path": "config.json"
  },
- "journal": []
+ "journal": [
+  {
+   "at": "2026-11-28T21:47:49.871Z",
+   "what": "Modification : statut (actif), dépôt"
+  }
+ ]
 }
