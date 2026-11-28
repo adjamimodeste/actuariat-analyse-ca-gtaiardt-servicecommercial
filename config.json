@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 6,
- "updatedAt": "2026-11-28T21:52:16.167Z",
+ "version": 7,
+ "updatedAt": "2026-11-28T21:57:56.772Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -17,7 +17,11 @@
  },
  "access": {
   "required": true,
-  "secret": null,
+  "secret": {
+   "salt": "OT3wbv+aIP5Wc1jIlT4MzQ==",
+   "iter": 150000,
+   "hash": "7b0618fe4b0d04475e5ee2b52797cd0608eca15fd50828bcd71262161c8f0285"
+  },
   "hours": 10
  },
  "admin": {
@@ -462,6 +466,10 @@
   },
   {
    "at": "2026-11-28T21:52:16.167Z",
+   "what": "Modification : accès"
+  },
+  {
+   "at": "2026-11-28T21:57:56.772Z",
    "what": "Modification : accès"
   }
  ]
