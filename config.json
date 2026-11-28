@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 5,
- "updatedAt": "2026-11-28T21:50:21.903Z",
+ "version": 6,
+ "updatedAt": "2026-11-28T21:52:16.167Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -16,7 +16,7 @@
   }
  },
  "access": {
-  "required": false,
+  "required": true,
   "secret": null,
   "hours": 10
  },
@@ -459,6 +459,10 @@
   {
    "at": "2026-11-28T21:50:21.903Z",
    "what": "Modification : statut (actif)"
+  },
+  {
+   "at": "2026-11-28T21:52:16.167Z",
+   "what": "Modification : accès"
   }
  ]
 }
