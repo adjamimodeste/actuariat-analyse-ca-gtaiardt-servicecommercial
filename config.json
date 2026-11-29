@@ -1,9 +1,9 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 15,
- "updatedAt": "2026-11-29T22:43:00.609Z",
+ "version": 16,
+ "updatedAt": "2026-11-29T22:44:52.630Z",
  "status": {
-  "mode": "maintenance",
+  "mode": "actif",
   "from": "",
   "reprise": "",
   "suspendu": {
@@ -505,6 +505,10 @@
   {
    "at": "2026-11-29T22:43:00.609Z",
    "what": "Modification : statut (maintenance), identité"
+  },
+  {
+   "at": "2026-11-29T22:44:52.630Z",
+   "what": "Modification : statut (actif)"
   }
  ]
 }
