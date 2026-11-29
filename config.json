@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 15,
- "updatedAt": "2026-11-29T22:50:28.116Z",
+ "version": 16,
+ "updatedAt": "2026-11-29T22:51:49.519Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -34,7 +34,7 @@
  "identity": {
   "company": "GTA ASSURANCES",
   "logo": null,
-  "signature": "Conçu par Komi Akée KOLOU",
+  "signature": "Conçu par ADJAMI Modeste, Actuaire junior",
   "showSignature": true
  },
  "banner": {
@@ -505,6 +505,10 @@
   {
    "at": "2026-11-29T22:50:28.116Z",
    "what": "Republication sans changement"
+  },
+  {
+   "at": "2026-11-29T22:51:49.519Z",
+   "what": "Modification : identité"
   }
  ]
 }
