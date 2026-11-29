@@ -1,9 +1,9 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 14,
- "updatedAt": "2026-11-29T12:53:28.415Z",
+ "version": 15,
+ "updatedAt": "2026-11-29T22:43:00.609Z",
  "status": {
-  "mode": "actif",
+  "mode": "maintenance",
   "from": "",
   "reprise": "",
   "suspendu": {
@@ -33,7 +33,9 @@
  },
  "identity": {
   "company": "GTA ASSURANCES",
-  "logo": null
+  "logo": null,
+  "signature": "",
+  "showSignature": false
  },
  "banner": {
   "active": false,
@@ -499,6 +501,10 @@
   {
    "at": "2026-11-29T12:53:28.415Z",
    "what": "export manuel"
+  },
+  {
+   "at": "2026-11-29T22:43:00.609Z",
+   "what": "Modification : statut (maintenance), identité"
   }
  ]
 }
