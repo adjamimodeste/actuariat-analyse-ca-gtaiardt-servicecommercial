@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 16,
- "updatedAt": "2026-11-29T22:51:49.519Z",
+ "version": 17,
+ "updatedAt": "2026-11-30T18:59:02.317Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -439,7 +439,7 @@
   "baisse": -0.1,
   "concentration": 0.2,
   "grosseAffaire": 0.1,
-  "encaissement": 0.7,
+  "encaissement": 1,
   "budgetMin": 0.002,
   "inactivite": 20
  },
@@ -509,6 +509,10 @@
   {
    "at": "2026-11-29T22:51:49.519Z",
    "what": "Modification : identité"
+  },
+  {
+   "at": "2026-11-30T18:59:02.317Z",
+   "what": "Modification : règles"
   }
  ]
 }
