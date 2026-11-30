@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 18,
- "updatedAt": "2026-11-30T19:09:20.240Z",
+ "version": 19,
+ "updatedAt": "2026-11-30T19:14:17.512Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -38,7 +38,7 @@
   "showSignature": true
  },
  "banner": {
-  "active": true,
+  "active": false,
   "text": "L'outil d'analyse du chiffre d'affaires est temporairement suspendu.\nAucune donnée n'est conservée par l'outil : vos fichiers ne sont pas affectés.\nPour toute information, veuillez contacter l'administrateur de l'outil.",
   "level": "info"
  },
@@ -516,6 +516,10 @@
   },
   {
    "at": "2026-11-30T19:09:20.240Z",
+   "what": "Modification : annonce"
+  },
+  {
+   "at": "2026-11-30T19:14:17.512Z",
    "what": "Modification : annonce"
   }
  ]
