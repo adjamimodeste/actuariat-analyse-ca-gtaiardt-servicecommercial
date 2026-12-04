@@ -21653,7 +21653,7 @@ function compute(D, P) {
   k.tro = ratio(k.cumN, k.budCum); k.troPer = ratio(k.perN, k.budPer); k.troAn = ratio(k.cumN, k.budAn); k.tauxRen = ratio(k.renN, k.cumN1);
   k.partAN = ratio(k.anN, k.cumN);
   const encR = rowsN.filter(r => inR(r.d, cN)); k.ttc = sum(encR, r => r.ttc); k.enc = sum(encR, r => r.enc); k.tauxEnc = ratio(k.enc, k.ttc); k.reste = k.ttc - k.enc;
-  k.comm = sum(encR, r => r.comm); k.tauxComm = ratio(k.comm, sum(encR, r => r.ca));
+  k.comm = sum(encR, r => r.comm); k.tauxComm = ratio(k.comm, sum(encR, VAL));
   k.dir = { N: block1.DIRECT.tot.I, N1: block1.DIRECT.tot.E, tro: block1.DIRECT.tot.M }; k.cou = { N: block1.COURTAGE.tot.I, N1: block1.COURTAGE.tot.E, tro: block1.COURTAGE.tot.M };
   k.incomplete = EN.maxD != null && rN.to > EN.maxD;
 
@@ -22886,7 +22886,7 @@ function dropHTML(k, v, i) {
   if (!d) body = `<div class="well"><span class="w-ic">${ic('upload')}</span><span class="w-t"><b>Glissez le fichier ici</b><span>ou <u>parcourez vos dossiers</u></span></span><small>.xlsx · .xls</small></div>`;
   else {
     const st = k === 'budget' ? [['Apporteurs', d.lines.size], ['Blocs', d.blocks], ['Budget annuel', `${fNum(d.total / 1e6, 1)} M`]]
-      : [['Lignes', fInt(d.rows.length)], ['Exercice', d.year], ['Arrêté', fDate(d.arrete)], ['CA', `${fNum(sum(d.rows.filter(r => r.y === d.year), r => r.ca) / 1e6, 1)} M`]];
+      : [['Lignes', fInt(d.rows.length)], ['Exercice', d.year], ['Arrêté', fDate(d.arrete)], ['CA', `${fNum(sum(d.rows.filter(r => r.y === d.year), VAL) / 1e6, 1)} M`]];
     body = `<div class="well filled"><div class="f-name"><span class="f-ic">${ic('xls')}</span><span class="f-n" title="${esc(f.name)}">${esc(f.name)}</span><button class="f-x" type="button" data-clear="${k}" title="Retirer ce fichier" aria-label="Retirer ce fichier">${ic('x')}</button></div>
       <div class="f-stats">${st.map(([l, x]) => `<div><span>${l}</span><b>${x}</b></div>`).join('')}</div></div>`;
   }
