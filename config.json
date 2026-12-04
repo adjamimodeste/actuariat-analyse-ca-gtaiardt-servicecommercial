@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 21,
- "updatedAt": "2026-12-04T01:08:59.078Z",
+ "version": 22,
+ "updatedAt": "2026-12-04T01:20:58.629Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -433,7 +433,7 @@
   ]
  },
  "rules": {
-  "mesure": "CA_TECH",
+  "mesure": "CA_ENC_NET",
   "troRouge": 0.8,
   "troVert": 1,
   "baisse": -0.1,
@@ -529,6 +529,10 @@
   {
    "at": "2026-12-04T01:08:59.078Z",
    "what": "Republication sans changement"
+  },
+  {
+   "at": "2026-12-04T01:20:58.629Z",
+   "what": "Modification : règles"
   }
  ]
 }
