@@ -739,6 +739,35 @@ html.dark .switch span{background:#4A3A31}
 html.dark .card:hover{box-shadow:0 1px 2px rgba(0,0,0,.5),0 14px 30px -14px rgba(0,0,0,.8)}
 html.dark .kpi{background:linear-gradient(180deg,#221A16 0%,#1C1613 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 12px 26px -18px rgba(0,0,0,.9)}
 html.dark .pbar{background:rgba(30,23,20,.86);box-shadow:0 10px 24px -16px rgba(0,0,0,.9)}
+/* Filtre par intermédiaire */
+.pb-inter{position:relative}
+.pb-ibtn{display:inline-flex;align-items:center;gap:7px;cursor:pointer;max-width:280px}
+.pb-ibtn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pb-ibtn svg.i{width:15px;height:15px}
+.pb-ibtn.on{border-color:var(--orange);background:var(--orange-l);color:var(--brun);font-weight:600}
+.inter-panel{position:absolute;top:calc(100% + 8px);left:0;width:390px;max-width:88vw;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 18px 44px -14px rgba(31,26,23,.35);z-index:30;padding:10px}
+.inter-panel.hidden{display:none}
+.ip-h .input{width:100%;box-sizing:border-box}
+.ip-sec{display:flex;gap:6px;margin:8px 0}
+.ip-chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 11px;font-size:12px;cursor:pointer;color:var(--ink)}
+.ip-chip.on{background:var(--brun);border-color:var(--brun);color:#fff}
+.ip-l{max-height:270px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.ip-i{display:flex;align-items:center;gap:9px;padding:6px 10px;cursor:pointer;font-size:13px}
+.ip-i:hover{background:var(--orange-l)}
+.ip-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ip-c{font-size:11px;color:var(--ink-3);white-space:nowrap}
+.ip-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;flex-wrap:wrap}
+.ip-btns{display:flex;gap:6px;flex-wrap:wrap}
+/* Boîte à suggestions */
+.sug .mb{display:flex;flex-direction:column;gap:6px}
+.sug .mh h3{display:flex;align-items:center;gap:9px}
+.sg-l{font-size:12px;font-weight:650;color:var(--brun);margin-top:6px}
+.sug textarea{resize:vertical;min-height:110px;font-family:inherit}
+#sugBtn{margin-right:8px}
+html.dark .inter-panel{background:#1E1714}
+html.dark .ip-chip{background:#17120F;color:var(--ink)}
+html.dark .pb-ibtn.on{background:#33200F;color:#fff}
+
 html.dark .steps,html.dark .filters,html.dark .sec-edit{background:var(--card)}
 html.dark .info-card{background:linear-gradient(90deg,#2A1C12,var(--card))}
 html.dark table.dt th{background:#2A201B;color:#F3D9C4}
@@ -833,6 +862,7 @@ html:not(.dark) .sp-in img,html:not(.dark) .topbar img{mix-blend-mode:multiply}
     <div class="tb-sep"></div>
     <div class="tb-title"><b>Analyse du chiffre d'affaires</b><span>Réalisation du budget et pilotage commercial</span></div>
     <div class="tb-arrete off" id="tbPeriod"><i></i><span>Aucune donnée chargée</span></div>
+    <button class="tb-btn" id="sugBtn" type="button" title="Boîte à suggestions" aria-label="Boîte à suggestions"></button>
     <button class="tb-btn" id="themeBtn" type="button" title="Mode sombre" aria-label="Basculer le thème"><span class="th-sun"></span><span class="th-moon"></span></button>
   </header>
   <nav class="side" id="side"></nav>
@@ -21196,7 +21226,8 @@ const ICONS = {
   collapse: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/><path d="m16 10-2 2 2 2"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>'
+  moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+  sms: '<path d="M21 12a8.5 8.5 0 0 1-12.2 7.6L3.5 21l1.5-4.7A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>'
 };
 const ic = n => `<svg class="i" viewBox="0 0 24 24">${ICONS[n] || ''}</svg>`;
 
@@ -21300,7 +21331,7 @@ const DEFAULT_CONFIG = {
   identity: { company: 'GTA ASSURANCES', logo: null, signature: 'Conçu par Komi Akée KOLOU', showSignature: true },
   banner: { active: false, text: '', level: 'info' },
   referentiel: { points: null, branches: null },
-  rules: { mesure: 'CA_TECH', troRouge: 0.8, troVert: 1.0, baisse: -0.10, concentration: 0.20, grosseAffaire: 0.10, encaissement: 0.70, budgetMin: 0.002, inactivite: 20 },
+  rules: { mesure: 'CA_ENC_NET', troRouge: 0.8, troVert: 1.0, baisse: -0.10, concentration: 0.20, grosseAffaire: 0.10, encaissement: 0.70, budgetMin: 0.002, inactivite: 20 },
   github: { owner: '', repo: '', branch: 'main', path: 'config.json' },
   journal: []
 };
@@ -21314,6 +21345,7 @@ function mergeDeep(base, over) {
 const refPoints = () => (CFG.referentiel.points && CFG.referentiel.points.length) ? CFG.referentiel.points : defaultPoints();
 const refBranches = () => (CFG.referentiel.branches && CFG.referentiel.branches.length) ? CFG.referentiel.branches : REF_BRANCHES;
 const RULES = () => CFG.rules;
+const mesureLabel = m => m === 'CA_ENC_NET' ? 'CA_ENC_TOT − CA_COASS_ENCAIS (CA_ENC_TOT seul si CA_COASS_ENCAIS est absente de la base)' : m;
 
 /* ---------- Lecture de config.json sur le serveur ---------- */
 async function loadConfig() {
@@ -21422,7 +21454,9 @@ function parseEmissions(det) {
   for (const [f, col] of Object.entries(F_EM)) { const i = hdr.indexOf(nk(col)); if (i >= 0) idx[f] = i; }
   const miss = REQ_EM.filter(f => idx[f] == null);
   if (miss.length) throw new Error('Colonnes obligatoires absentes : ' + miss.map(f => F_EM[f]).join(', '));
-  if (idx.ca == null && (idx.pnet == null || idx.acc == null)) throw new Error('Colonne CA_TECH absente (ni P_NET_COAS et ACCESSOIRES pour la reconstituer).');
+  if (RULES().mesure === 'CA_ENC_NET') {
+    if (idx.caenc == null) throw new Error('Colonne CA_ENC_TOT absente : elle est nécessaire au calcul du chiffre d\'affaires.');
+  } else if (idx.ca == null && (idx.pnet == null || idx.acc == null)) throw new Error('Colonne CA_TECH absente (ni P_NET_COAS et ACCESSOIRES pour la reconstituer).');
   const rows = [], years = {}; let darr = null, ecartCA = 0;
   const g = (r, f) => idx[f] != null ? r[idx[f]] : null;
   for (let i = h + 1; i < aoa.length; i++) {
@@ -21431,11 +21465,13 @@ function parseEmissions(det) {
     if (d == null && codeRaw == null) continue;
     const pnet = num(g(r, 'pnet')), acc = num(g(r, 'acc'));
     const ca = idx.ca != null ? num(g(r, 'ca')) : pnet + acc;
+    // CA retenu = CA_ENC_TOT − CA_COASS_ENCAIS ; si CA_COASS_ENCAIS est absente de la base : CA_ENC_TOT seul.
+    const caNet = num(g(r, 'caenc')) - (idx.caenccoass != null ? num(g(r, 'caenccoass')) : 0);
     if (idx.ca != null && idx.pnet != null && idx.acc != null && Math.abs(ca - (pnet + acc)) > 1) ecartCA++;
     const o = {
       l: i + 1, typin: String(g(r, 'typin') ?? '').trim().toUpperCase(), code: numN(codeRaw), nom: cleanTxt(g(r, 'nom')) || 'Non renseigné',
       br: g(r, 'br') == null ? 'Non renseignée' : String(g(r, 'br')), cat: cleanTxt(g(r, 'cat')), police: cleanTxt(g(r, 'police')), assure: cleanTxt(g(r, 'assure')),
-      d, deff: toDay(g(r, 'deff')), dech: toDay(g(r, 'dech')), ca, pnet, acc, coass: num(g(r, 'coass')), pbrut: num(g(r, 'pbrut')), comm: num(g(r, 'comm')), taxes: num(g(r, 'taxes')),
+      d, deff: toDay(g(r, 'deff')), dech: toDay(g(r, 'dech')), ca, caNet, pnet, acc, coass: num(g(r, 'coass')), pbrut: num(g(r, 'pbrut')), comm: num(g(r, 'comm')), taxes: num(g(r, 'taxes')),
       ttc: num(g(r, 'ttc')), enc: num(g(r, 'enc')), caenc: num(g(r, 'caenc')), caenccoass: num(g(r, 'caenccoass')),
       tp: cleanTxt(g(r, 'typepoli')) || 'Non renseigné', aven: cleanTxt(g(r, 'aven')), mouv: cleanTxt(g(r, 'mouv')) || '', quit: cleanTxt(g(r, 'quit')) || ''
     };
@@ -21447,7 +21483,7 @@ function parseEmissions(det) {
   }
   const year = +Object.entries(years).sort((a, b) => b[1] - a[1])[0]?.[0];
   let maxD = null; for (const r of rows) if (r.d != null && r.y === year && (maxD == null || r.d > maxD)) maxD = r.d;
-  return { rows, year, arrete: darr ?? maxD, maxD, sheet: det.sheet, cols: Object.keys(idx).length, ecartCA, hasCA: idx.ca != null };
+  return { rows, year, arrete: darr ?? maxD, maxD, sheet: det.sheet, cols: Object.keys(idx).length, ecartCA, hasCA: idx.ca != null, hasCAenc: idx.caenc != null, hasCoassEnc: idx.caenccoass != null };
 }
 
 /* ---------- Budget : un bloc par en-tête de mois (DIRECT puis COURTIER) ---------- */
@@ -21515,13 +21551,17 @@ function budgetRange(v, R) {
   return s;
 }
 const inR = (d, R) => d != null && d >= R.from && d <= R.to;
-const VAL = r => { const m = RULES().mesure; return m === 'P_NET_COAS' ? r.pnet : m === 'PRIME_TTC' ? r.ttc : r.ca; };
+const VAL = r => { const m = RULES().mesure; return m === 'CA_ENC_NET' ? r.caNet : m === 'P_NET_COAS' ? r.pnet : m === 'PRIME_TTC' ? r.ttc : r.ca; };
 const brLabel = b => String(b).trim();
 
 /* ---------- 4.2 Calcul principal ---------- */
 function compute(D, P) {
   const R = { tables: {}, charts: {}, ctx: {}, alerts: [], P };
-  const EN = D.n, EN1 = D.n1, B = D.budget;
+  /* Filtre par intermédiaire (codes sélectionnés) : émissions N, N-1 et budget restreints à ces codes */
+  const sel = P && P.inter && P.inter.length ? new Set(P.inter) : null;
+  const EN = sel ? Object.assign({}, D.n, { rows: D.n.rows.filter(r => sel.has(r.code)) }) : D.n;
+  const EN1 = D.n1 && sel ? Object.assign({}, D.n1, { rows: D.n1.rows.filter(r => sel.has(r.code)) }) : D.n1;
+  const B = D.budget && sel ? Object.assign({}, D.budget, { lines: new Map([...D.budget.lines].filter(([c]) => sel.has(c))), branches: null }) : D.budget;
   const N = EN.year, N1 = EN1 ? EN1.year : N - 1;
   const rN = periodRange(P, N), rN1 = periodRange(P, N1);
   const cN = { from: dayOf(N, 1, 1), to: rN.to }, cN1 = { from: dayOf(N1, 1, 1), to: rN1.to };
@@ -21530,13 +21570,14 @@ function compute(D, P) {
   const rowsN = EN.rows, rowsN1 = EN1 ? EN1.rows : [];
 
   /* Référentiel des points de vente + codes rencontrés hors référentiel */
-  const pts = refPoints().map(p => Object.assign({}, p, { flags: [] }));
+  const pts = refPoints().filter(p => !sel || sel.has(p.code)).map(p => Object.assign({}, p, { flags: [] }));
   const byCode = new Map(); pts.forEach(p => { if (p.code != null) byCode.set(p.code, p); });
   const seen = new Map();
   for (const r of rowsN.concat(rowsN1)) if (r.code != null && !byCode.has(r.code) && !seen.has(r.code)) seen.set(r.code, { code: r.code, nom: r.nom, sec: r.sec, canal: canalOf(r.nom, r.sec), flags: ['Nouveau code'], nouveau: true });
   if (B) for (const l of B.lines.values()) if (!byCode.has(l.code) && !seen.has(l.code)) seen.set(l.code, { code: l.code, nom: l.nom, sec: l.sec, canal: canalOf(l.nom, l.sec), flags: ['Code du budget hors référentiel'], nouveau: true });
   for (const p of seen.values()) { pts.push(p); byCode.set(p.code, p); }
   ctx.nouveaux = [...seen.values()];
+  ctx.interLabel = sel ? (pts.length <= 3 ? pts.map(p => p.nom).join(', ') : pts.length + ' intermédiaires') : null;
 
   /* Agrégation par point de vente */
   const z = () => ({ anN: 0, renN: 0, perN: 0, anN1: 0, renN1: 0, perN1: 0 });
@@ -21546,7 +21587,7 @@ function compute(D, P) {
   for (const r of rowsN1) { const p = ptOf(r); if (!p) continue; const a = acc.get(p), v = VAL(r); if (inR(r.d, cN1)) { if (r.an) a.anN1 += v; else a.renN1 += v; } if (inR(r.d, rN1)) a.perN1 += v; }
 
   /* Bloc 1 : tableau par point de vente */
-  const inst = S.instance || {};
+  const inst = sel ? {} : (S.instance || {});
   const block1 = {};
   for (const sec of ['DIRECT', 'COURTAGE']) {
     const list = pts.filter(p => p.sec === sec);
@@ -21655,7 +21696,7 @@ function buildTables(R, D, x) {
     { l: `CA de la période (${per})`, n1: k.perN1, n: k.perN, v: k.varPer },
     { l: 'CA Direct (cumul)', n1: k.dir.N1, n: k.dir.N, v: ratio(k.dir.N - k.dir.N1, k.dir.N1) },
     { l: 'CA Courtage (cumul)', n1: k.cou.N1, n: k.cou.N, v: ratio(k.cou.N - k.cou.N1, k.cou.N1) }
-  ], { source: `Mesure du chiffre d'affaires : ${RULES().mesure}. Montants en XOF.` });
+  ], { source: `Mesure du chiffre d'affaires : ${mesureLabel(RULES().mesure)}. Montants en XOF.` });
 
   /* Canaux */
   const canaux = ['Bureaux directs', 'Agents généraux', 'Bancassurance', 'Courtiers'];
@@ -21775,7 +21816,8 @@ function qualityChecks(D, R, x) {
     add(nd.length ? 'crit' : 'info', `Émissions ${lab} : lignes sans date comptable ou sans code apporteur`, nd.length, nd.length ? 'Lignes non rattachables, exclues des calculs.' : '', det(nd));
     const tp = E.rows.filter(r => !['affairenouvelle', 'avenant'].includes(nk(r.tp)));
     add(tp.length ? 'warn' : 'info', `Émissions ${lab} : valeurs de TYPEPOLI inattendues`, tp.length, tp.length ? 'Comptées en renouvellement : ' + [...new Set(tp.map(r => r.tp))].join(', ') : '', det(tp));
-    if (E.ecartCA) add('info', `Émissions ${lab} : CA_TECH différent de P_NET_COAS + ACCESSOIRES`, E.ecartCA, 'Le chiffre d\'affaires retenu reste CA_TECH.');
+    if (RULES().mesure === 'CA_ENC_NET' && E.hasCAenc && !E.hasCoassEnc) add('info', `Émissions ${lab} : colonne CA_COASS_ENCAIS absente`, 1, 'Le chiffre d\'affaires retenu est CA_ENC_TOT seul (aucune déduction de coassurance).');
+    if (E.ecartCA && RULES().mesure !== 'CA_ENC_NET') add('info', `Émissions ${lab} : CA_TECH différent de P_NET_COAS + ACCESSOIRES`, E.ecartCA, 'Le chiffre d\'affaires retenu reste CA_TECH.');
   }
   const ub = x.brs.filter(b => !refBranches().includes(b));
   add(ub.length ? 'warn' : 'info', 'Branches absentes du référentiel', ub.length, ub.length ? 'Ajoutées en fin de tableau : ' + ub.map(brLabel).join(', ') : '');
@@ -22106,7 +22148,7 @@ function sheetCA(wb, R) {
   for (const col of [3, 4, 5, 8, 9, 10]) ws.getCell(r, col).value = { formula: `SUM(${colL(col)}${f3}:${colL(col)}${r - 1})` };
   for (const col of [2, 3, 4, 5, 7, 8, 9, 10]) { const x = ws.getCell(r, col); x.font = { name: 'Calibri', size: 9.5, bold: true }; x.fill = fill(XC.orangeL); if (col !== 2 && col !== 7) x.numFmt = XF.xof; x.border = { top: thin(XC.brun), bottom: thin(XC.brun) }; }
   r += 2;
-  ws.getCell(r, 2).value = `Source : bases des émissions ${N1} et ${N} (mesure : ${RULES().mesure}, affaires nouvelles et renouvellements selon TYPEPOLI) et budget ${N}. Généré le ${new Date().toLocaleDateString('fr-FR')} par l'outil ${APP_NAME}.`;
+  ws.getCell(r, 2).value = `Source : bases des émissions ${N1} et ${N} (mesure : ${mesureLabel(RULES().mesure)}, affaires nouvelles et renouvellements selon TYPEPOLI) et budget ${N}. Généré le ${new Date().toLocaleDateString('fr-FR')} par l'outil ${APP_NAME}.`;
   ws.getCell(r, 2).font = { name: 'Calibri', size: 8.5, italic: true, color: { argb: XC.gris } };
   ws.views = [{ state: 'frozen', xSplit: 2, ySplit: H2, zoomScale: 90 }];
   ws.pageSetup = { paperSize: 8, orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, horizontalCentered: true, margins: { left: 0.3, right: 0.3, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.25 }, printTitlesRow: `${H1}:${H2}` };
@@ -22212,7 +22254,7 @@ function reportPlan(R) {
 }
 function methodoText(R) {
   const c = R.ctx, ru = RULES();
-  return `Sources. Bases des émissions ${c.N1} et ${c.N} (colonnes identifiées par leur nom) et budget ${c.N} par apporteur. Le chiffre d'affaires retenu est la colonne ${ru.mesure}${ru.mesure === 'CA_TECH' ? ', égale à la prime nette part GTA (hors coassurance cédée) augmentée des accessoires' : ''}. Les annulations et ristournes, de montant négatif, viennent en déduction.\n\nRépartition. La date comptable (DATECOMP) détermine le mois. Les quittances dont TYPEPOLI vaut « Affaire Nouvelle » sont des affaires nouvelles ; les avenants sont comptés en renouvellement. Les codes intermédiaires de type Courtier (CODTYPIN = T) forment le COURTAGE ; les bureaux directs et agents généraux forment le DIRECT.\n\nIndicateurs. TRO = CA réalisé / budget ; taux de renouvellement = renouvellements de l'exercice / CA cumulé de l'exercice précédent ; variation = (N − N-1) / N-1 sur la même période. Le budget d'une période partielle est calculé au prorata des jours. Taux d'encaissement = montant encaissé / primes TTC émises. CA reporté = CA encaissé net de coassurance × (échéance − date de fin de période) / (échéance − effet + 1).\n\nPériode analysée : ${c.label} ; cumul du ${fDate(c.cN.from)} au ${fDate(c.cN.to)}, comparé à la même période de ${c.N1}. Rapport généré le ${new Date().toLocaleDateString('fr-FR')} avec l'outil ${APP_NAME} v${VERSION}.${SIG() ? ` Rapport produit avec l'outil « ${APP_NAME} » — ${SIG()}.` : ''}`;
+  return `Sources. Bases des émissions ${c.N1} et ${c.N} (colonnes identifiées par leur nom) et budget ${c.N} par apporteur. Le chiffre d'affaires retenu est ${ru.mesure === 'CA_ENC_NET' ? 'la différence CA_ENC_TOT − CA_COASS_ENCAIS (CA_ENC_TOT seul lorsque CA_COASS_ENCAIS est absente de la base)' : 'la colonne ' + ru.mesure}${ru.mesure === 'CA_TECH' ? ', égale à la prime nette part GTA (hors coassurance cédée) augmentée des accessoires' : ''}. Les annulations et ristournes, de montant négatif, viennent en déduction.\n\nRépartition. La date comptable (DATECOMP) détermine le mois. Les quittances dont TYPEPOLI vaut « Affaire Nouvelle » sont des affaires nouvelles ; les avenants sont comptés en renouvellement. Les codes intermédiaires de type Courtier (CODTYPIN = T) forment le COURTAGE ; les bureaux directs et agents généraux forment le DIRECT.\n\nIndicateurs. TRO = CA réalisé / budget ; taux de renouvellement = renouvellements de l'exercice / CA cumulé de l'exercice précédent ; variation = (N − N-1) / N-1 sur la même période. Le budget d'une période partielle est calculé au prorata des jours. Taux d'encaissement = montant encaissé / primes TTC émises. CA reporté = CA encaissé net de coassurance × (échéance − date de fin de période) / (échéance − effet + 1).\n\nPériode analysée : ${c.label}${c.interLabel ? ' (périmètre limité à : ' + c.interLabel + ' ; budget par branche non disponible sur ce périmètre)' : ''} ; cumul du ${fDate(c.cN.from)} au ${fDate(c.cN.to)}, comparé à la même période de ${c.N1}. Rapport généré le ${new Date().toLocaleDateString('fr-FR')} avec l'outil ${APP_NAME} v${VERSION}.${SIG() ? ` Rapport produit avec l'outil « ${APP_NAME} » — ${SIG()}.` : ''}`;
 }
 const X = v => fInt(v) + NB + 'XOF', XM = v => fNum(v / 1e6, 1) + NB + 'M XOF';
 const sens = v => v > 0 ? 'une hausse' : v < 0 ? 'une baisse' : 'une stabilité';
@@ -22535,6 +22577,7 @@ function setTheme(dark) {
   if (S.R && ['dashboard', 'analyses', 'qualite'].includes(S.view)) go(S.view);
 }
 function initChrome() {
+  const sb = $('#sugBtn'); sb.innerHTML = ic('sms'); sb.onclick = openSuggest;
   const b = $('#themeBtn'); $('.th-sun', b).innerHTML = ic('sun'); $('.th-moon', b).innerHTML = ic('moon');
   b.title = isDark() ? 'Mode clair' : 'Mode sombre'; b.onclick = () => setTheme(!isDark());
   const m = $('#main'); m.addEventListener('scroll', () => document.body.classList.toggle('scrolled', m.scrollTop > 6), { passive: true });
@@ -22602,7 +22645,7 @@ function renderSide() {
   $('#sideToggle').onclick = toggleSide;
   moveInd();
   const tb = $('#tbPeriod');
-  if (S.R) { tb.className = 'tb-arrete'; tb.innerHTML = `<i></i><span>${esc(S.R.ctx.label)} · exercice ${S.R.ctx.N}</span>`; } else { tb.className = 'tb-arrete off'; tb.innerHTML = '<i></i><span>Aucune donnée chargée</span>'; }
+  if (S.R) { tb.className = 'tb-arrete'; tb.innerHTML = `<i></i><span>${esc(S.R.ctx.label)} · exercice ${S.R.ctx.N}${S.R.ctx.interLabel ? ' · ' + esc(S.R.ctx.interLabel) : ''}</span>`; } else { tb.className = 'tb-arrete off'; tb.innerHTML = '<i></i><span>Aucune donnée chargée</span>'; }
 }
 /* Indicateur glissant de l'onglet actif */
 let lastIndY = null;
@@ -22648,6 +22691,45 @@ function countNumbers(scope) {
 }
 function needData(title) { return `<div class="view-head"><div><h2>${title}</h2></div></div><div class="card"><div class="empty"><h3>Aucune donnée analysée</h3><p>Importez les émissions de l'exercice, celles de l'exercice précédent et le budget, puis lancez l'analyse.</p><button class="btn primary" data-go="import" style="margin-top:12px">${ic('upload')}Aller à l'import</button></div></div>`; }
 
+/* ---------- Boîte à suggestions (message pré-rédigé vers l'actuaire junior) ---------- */
+const SUG_TO = ['adjamimodeste@gmail.com', 'modeste.adjami@gtaassurancesvie.tg'];
+function openSuggest() {
+  const root = $('#modalRoot'); const close = () => { root.innerHTML = ''; };
+  const views = { import: 'Import des données', qualite: 'Contrôle qualité', dashboard: 'Tableau de bord', tableau: 'Tableau CA', analyses: 'Analyses détaillées', rapport: 'Rapport' };
+  const ctxLines = () => [`Outil : ${APP_NAME} v${VERSION}`, `Écran : ${views[S.view] || S.view}`].concat(S.R ? [`Période : ${S.R.ctx.label} (exercice ${S.R.ctx.N})`, `Intermédiaires : ${S.R.ctx.interLabel || 'tous'}`] : []);
+  root.innerHTML = `<div class="modal-bg" id="sgBg"><div class="modal sug"><div class="mh"><h3>${ic('sms')}Boîte à suggestions</h3></div><div class="mb">
+    <p class="hint">Une idée pour améliorer l'outil ? Écrivez-la ici : elle est adressée à <b>ADJAMI Modeste</b>, Actuaire junior.</p>
+    <label class="sg-l" for="sgType">Type de message</label>
+    <select id="sgType" class="input"><option>Suggestion d'amélioration</option><option>Anomalie constatée</option><option>Nouvelle fonctionnalité souhaitée</option><option>Autre</option></select>
+    <label class="sg-l" for="sgName">Votre nom (facultatif)</label>
+    <input id="sgName" class="input" maxlength="80" value="${esc((S.cover && S.cover.auteur) || '')}">
+    <label class="sg-l" for="sgMsg">Votre message</label>
+    <textarea id="sgMsg" class="input" rows="6" maxlength="900" placeholder="Décrivez votre suggestion (ce que vous voulez améliorer, et pourquoi)…"></textarea>
+    <div class="hint" id="sgCnt">0 / 900</div>
+    <p class="hint">« Envoyer » ouvre votre messagerie avec le message prêt pour les deux adresses de M. Adjami : il reste à valider l'envoi. Aucune donnée du fichier analysé n'est jointe.</p>
+  </div><div class="mf"><button class="btn" id="sgCancel" type="button">Annuler</button><button class="btn" id="sgCopy" type="button">Copier</button><button class="btn primary" id="sgSend" type="button">${ic('sms')}Envoyer</button></div></div></div>`;
+  const msg = $('#sgMsg'); msg.focus();
+  msg.oninput = () => $('#sgCnt').textContent = msg.value.length + ' / 900';
+  const build = () => {
+    const t = msg.value.trim(), nom = $('#sgName').value.trim(), type = $('#sgType').value;
+    const subject = `[${APP_NAME}] ${type}`;
+    const body = `Bonjour M. Adjami,\n\n${t}\n\n${nom ? 'Cordialement,\n' + nom : 'Cordialement,'}\n\n— — —\n${ctxLines().join('\n')}`;
+    return { t, subject, body };
+  };
+  $('#sgCancel').onclick = close;
+  $('#sgBg').onclick = e => { if (e.target.id === 'sgBg') close(); };
+  $('#sgCopy').onclick = async () => {
+    const m = build(); if (!m.t) return toast('Écrivez d\'abord votre message.', true);
+    try { await navigator.clipboard.writeText(`À : ${SUG_TO.join(', ')}\nObjet : ${m.subject}\n\n${m.body}`); toast('Message copié.'); } catch (e) { toast('Copie impossible : sélectionnez le texte manuellement.', true); }
+  };
+  $('#sgSend').onclick = () => {
+    const m = build(); if (!m.t) return toast('Écrivez d\'abord votre message.', true);
+    const a = document.createElement('a'); a.href = `mailto:${SUG_TO.join(',')}?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body)}`;
+    document.body.appendChild(a); a.click(); a.remove(); close();
+    toast('Votre messagerie s\'ouvre : validez l\'envoi du message.');
+  };
+}
+
 /* ---------- 8.4 Sélecteur de période ---------- */
 function periodBar() {
   const P = S.P, y = S.R.ctx.N;
@@ -22659,29 +22741,77 @@ function periodBar() {
     <span class="pb-f" data-for="trimestre">${sel('pQ', [[1, '1er trimestre'], [2, '2e trimestre'], [3, '3e trimestre'], [4, '4e trimestre']], P.q || 1)}</span>
     <span class="pb-f" data-for="semestre">${sel('pS', [[1, '1er semestre'], [2, '2e semestre']], P.s || 1)}</span>
     <span class="pb-f" data-for="libre">du <input type="date" id="pFrom" class="pb-sel" value="${dI(P.from ?? dayOf(y, 1, 1))}"> au <input type="date" id="pTo" class="pb-sel" value="${dI(P.to ?? S.D.n.maxD)}"></span>
+    ${interCtl()}
     <span class="pb-y">Exercice ${y} comparé à ${S.R.ctx.N1}</span>
     <button class="btn sm primary" id="pGo">${ic('refresh')}Appliquer</button></div>`;
 }
+/* ---------- Filtre par intermédiaire ---------- */
+let INTER_SEL = new Set(), INTER_DOC = false;
+function interList() {
+  const m = new Map(), add = (code, nom, sec) => { if (code == null || m.has(code)) return; m.set(code, { code, nom: nom && nom !== 'Non renseigné' ? String(nom) : 'Code ' + code, sec: sec || 'DIRECT' }); };
+  refPoints().forEach(p => add(p.code, p.nom, p.sec));
+  [S.D.n, S.D.n1].forEach(E => E && E.rows.forEach(r => add(r.code, r.nom, r.sec)));
+  if (S.D.budget) for (const l of S.D.budget.lines.values()) add(l.code, l.nom, l.sec);
+  return [...m.values()].sort((a, b) => (a.sec === b.sec ? 0 : a.sec === 'DIRECT' ? -1 : 1) || a.nom.localeCompare(b.nom, 'fr'));
+}
+function interText(set, list) {
+  if (!set.size) return 'Tous les intermédiaires';
+  if (set.size === 1) { const o = (list || interList()).find(x => set.has(x.code)); return o ? o.nom : '1 intermédiaire'; }
+  return set.size + ' intermédiaires';
+}
+function interCtl() {
+  INTER_SEL = new Set(S.P.inter || []);
+  return `<span class="pb-inter"><button type="button" id="interBtn" class="pb-sel pb-ibtn ${INTER_SEL.size ? 'on' : ''}" aria-haspopup="true" title="Filtrer par intermédiaire">${ic('user')}<span id="interTxt">${esc(interText(INTER_SEL))}</span></button><div class="inter-panel hidden" id="interPanel"></div></span>`;
+}
+function wireInter() {
+  const btn = $('#interBtn'), pan = $('#interPanel'); if (!btn || !pan) return;
+  const list = interList(); let q = '', secF = 'ALL';
+  pan.innerHTML = `<div class="ip-h"><input class="input" id="ipQ" placeholder="Rechercher un intermédiaire ou un code…" autocomplete="off">
+    <div class="ip-sec">${[['ALL', 'Tous'], ['DIRECT', 'Direct'], ['COURTAGE', 'Courtage']].map(([v, l]) => `<button type="button" class="ip-chip ${v === 'ALL' ? 'on' : ''}" data-s="${v}">${l}</button>`).join('')}</div></div>
+    <div class="ip-l" id="ipList"></div>
+    <div class="ip-f"><span class="hint" id="ipCnt"></span><span class="ip-btns"><button type="button" class="btn sm" id="ipAll">Cocher les résultats</button><button type="button" class="btn sm" id="ipClr">Effacer</button><button type="button" class="btn sm primary" id="ipOk">Appliquer</button></span></div>`;
+  const shown = () => list.filter(o => (secF === 'ALL' || o.sec === secF) && (!q || (nk(o.nom) + ' ' + o.code).includes(nk(q))));
+  const upd = () => { $('#interTxt').textContent = interText(INTER_SEL, list); btn.classList.toggle('on', INTER_SEL.size > 0); $('#ipCnt').textContent = INTER_SEL.size ? INTER_SEL.size + ' sélectionné(s)' : 'Aucun filtre : tous les intermédiaires'; };
+  const draw = () => {
+    const f = shown();
+    $('#ipList').innerHTML = f.length ? f.map(o => `<label class="ip-i"><input type="checkbox" value="${o.code}" ${INTER_SEL.has(o.code) ? 'checked' : ''}><span class="ip-n">${esc(o.nom)}</span><span class="ip-c">${o.code} · ${o.sec === 'DIRECT' ? 'Direct' : 'Courtage'}</span></label>`).join('') : '<div class="hint" style="padding:10px">Aucun résultat.</div>';
+    upd();
+  };
+  btn.onclick = e => { e.stopPropagation(); pan.classList.toggle('hidden'); if (!pan.classList.contains('hidden')) { draw(); $('#ipQ').focus(); } };
+  pan.onclick = e => e.stopPropagation();
+  $('#ipQ').oninput = e => { q = e.target.value; draw(); };
+  $$('.ip-chip', pan).forEach(c => c.onclick = () => { secF = c.dataset.s; $$('.ip-chip', pan).forEach(x => x.classList.toggle('on', x === c)); draw(); });
+  $('#ipList').onchange = e => { const cb = e.target; if (cb.type !== 'checkbox') return; cb.checked ? INTER_SEL.add(+cb.value) : INTER_SEL.delete(+cb.value); upd(); };
+  $('#ipAll').onclick = () => { shown().forEach(o => INTER_SEL.add(o.code)); draw(); };
+  $('#ipClr').onclick = () => { INTER_SEL.clear(); draw(); };
+  $('#ipOk').onclick = () => { pan.classList.add('hidden'); $('#pGo').click(); };
+  if (!INTER_DOC) { INTER_DOC = true; document.addEventListener('click', () => { const p = $('#interPanel'); if (p) p.classList.add('hidden'); }); document.addEventListener('keydown', e => { if (e.key === 'Escape') { const p = $('#interPanel'); if (p) p.classList.add('hidden'); } }); }
+}
+
 function wirePeriod() {
+  wireInter();
   const sync = () => { const t = $('#pType').value; $$('.pb-f').forEach(f => f.style.display = f.dataset.for.split(' ').includes(t) ? '' : 'none'); };
   $('#pType').onchange = sync; sync();
   $('#pGo').onclick = () => {
     const t = $('#pType').value, y = S.R.ctx.N; const P = { type: t, m: +$('#pM').value, q: +$('#pQ').value, s: +$('#pS').value, y };
+    P.inter = INTER_SEL.size ? [...INTER_SEL].sort((a, b) => a - b) : null;
     if (t === 'libre') { const f = toDay($('#pFrom').value), to = toDay($('#pTo').value); if (f == null || to == null || to < f) return toast('Période libre invalide.', true); P.from = f; P.to = to; P.y = dParts(f).y; }
     S.P = P; recompute(); go(S.view);
+    if (P.inter) { const k = S.R.ctx.k; if (!(k.cumN || k.cumN1 || k.perN || k.perN1)) toast('Aucune production pour ce filtre sur la période choisie.', true); }
   };
 }
 function recompute() {
   S.R = compute(S.D, S.P); S.texts = genTexts(S.R); S.chartImg = {};
   const dr = store.get('draft.' + periodKey(), null); S.edits = dr?.edits || {}; S.incl = dr?.incl || {};
-  S.cover = Object.assign({ titre: `Analyse du chiffre d'affaires`, sousTitre: S.R.ctx.label, auteur: '', direction: 'Direction Technique et Commerciale', date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) }, dr?.cover || {});
+  S.cover = Object.assign({ titre: `Analyse du chiffre d'affaires`, sousTitre: S.R.ctx.label + (S.R.ctx.interLabel ? ' · ' + S.R.ctx.interLabel : ''), auteur: '', direction: 'Direction Technique et Commerciale', date: new Date().toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) }, dr?.cover || {});
 }
-const periodKey = () => `${S.P.type}-${S.P.y}-${S.P.m}-${S.P.q}-${S.P.s}-${S.P.from || ''}-${S.P.to || ''}`;
+const interKey = () => { const a = S.P.inter; if (!a || !a.length) return ''; let h = 0; for (const c of a) h = (h * 31 + c) % 1000003; return `-i${a.length}_${h}`; };
+const periodKey = () => `${S.P.type}-${S.P.y}-${S.P.m}-${S.P.q}-${S.P.s}-${S.P.from || ''}-${S.P.to || ''}${interKey()}`;
 function saveDraft() { if (S.R) store.set('draft.' + periodKey(), { edits: S.edits, incl: S.incl, cover: S.cover }); }
 
 /* ---------- 8.5 Import ---------- */
 const KINDS = {
-  n: { t: 'Émissions de l\'exercice (N)', req: true, d: 'Listing CA de l\'exercice en cours (colonnes TYPEPOLI, DATECOMP, CA_TECH…).' },
+  n: { t: 'Émissions de l\'exercice (N)', req: true, d: 'Listing CA de l\'exercice en cours (colonnes TYPEPOLI, DATECOMP, CA_ENC_TOT, CA_COASS_ENCAIS…).' },
   n1: { t: 'Émissions de l\'exercice précédent (N-1)', req: false, d: 'Listing CA de l\'exercice précédent, à la même date d\'arrêté.' },
   budget: { t: 'Budget de l\'exercice', req: false, d: 'Budget mensuel par point de vente et par courtier (DEC MENSUELLE PDV).' }
 };
@@ -23110,7 +23240,7 @@ function aRef() {
 function aRegles() {
   const r = D_().rules;
   const f = (k, l, pct) => `<div class="field"><label>${l}</label><input class="input" data-cfg="rules.${k}" ${pct ? 'data-num="pct"' : 'data-num="1"'} value="${pct ? fNum(r[k] * 100, k === 'budgetMin' ? 1 : 0).replace(/\s/g, '') : r[k]}"></div>`;
-  return `<div class="adm-grid"><div class="card"><div class="card-h"><h3>Mesure du chiffre d'affaires</h3></div><div class="card-b"><div class="field"><label>Colonne retenue</label><select class="input" data-cfg="rules.mesure">${[['CA_TECH', 'CA_TECH : prime nette part GTA + accessoires (recommandé)'], ['P_NET_COAS', 'P_NET_COAS : prime nette part GTA, sans accessoires'], ['PRIME_TTC', 'PRIME_TTC : prime toutes taxes comprises']].map(([v, l]) => `<option value="${v}" ${r.mesure === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint">Tous les avenants sont comptés en renouvellement (règle validée).</p></div></div>
+  return `<div class="adm-grid"><div class="card"><div class="card-h"><h3>Mesure du chiffre d'affaires</h3></div><div class="card-b"><div class="field"><label>Colonne retenue</label><select class="input" data-cfg="rules.mesure">${[['CA_ENC_NET', 'CA_ENC_TOT − CA_COASS_ENCAIS (CA_ENC_TOT seul si CA_COASS_ENCAIS absente) : recommandé'], ['CA_TECH', 'CA_TECH : prime nette part GTA + accessoires'], ['P_NET_COAS', 'P_NET_COAS : prime nette part GTA, sans accessoires'], ['PRIME_TTC', 'PRIME_TTC : prime toutes taxes comprises']].map(([v, l]) => `<option value="${v}" ${r.mesure === v ? 'selected' : ''}>${l}</option>`).join('')}</select></div><p class="hint">Tous les avenants sont comptés en renouvellement (règle validée).</p></div></div>
   <div class="card"><div class="card-h"><h3>Seuils d'alerte</h3></div><div class="card-b"><div class="form-grid">${f('troRouge', 'TRO insuffisant en dessous de (%)', 1)}${f('troVert', 'Objectif atteint à partir de (%)', 1)}${f('baisse', 'Recul signalé au-delà de (%, négatif)', 1)}${f('concentration', 'Concentration : premier apporteur au-delà de (%)', 1)}${f('encaissement', 'Taux d\'encaissement minimal (%)', 1)}${f('grosseAffaire', 'Affaire exceptionnelle : part du CA au-delà de (%)', 1)}${f('budgetMin', 'Classements TRO : budget minimal (% du budget total)', 1)}</div></div></div></div>`;
 }
 function aPub() {
