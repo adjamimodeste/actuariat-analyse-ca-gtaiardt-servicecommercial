@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 20,
- "updatedAt": "2026-12-04T00:49:43.760Z",
+ "version": 21,
+ "updatedAt": "2026-12-04T01:08:59.078Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -524,6 +524,10 @@
   },
   {
    "at": "2026-12-04T00:49:43.760Z",
+   "what": "Republication sans changement"
+  },
+  {
+   "at": "2026-12-04T01:08:59.078Z",
    "what": "Republication sans changement"
   }
  ]
