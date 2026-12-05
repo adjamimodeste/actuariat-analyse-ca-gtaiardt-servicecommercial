@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 24,
- "updatedAt": "2026-12-05T19:00:15.996Z",
+ "version": 25,
+ "updatedAt": "2026-12-05T19:03:25.521Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -440,7 +440,7 @@
   "concentration": 0.2,
   "grosseAffaire": 0.1,
   "encaissement": 1,
-  "budgetMin": 0.002,
+  "budgetMin": 0,
   "inactivite": 20
  },
  "github": {
@@ -541,6 +541,10 @@
   {
    "at": "2026-12-05T19:00:15.996Z",
    "what": "Modification : référentiel"
+  },
+  {
+   "at": "2026-12-05T19:03:25.521Z",
+   "what": "Modification : règles"
   }
  ]
 }
