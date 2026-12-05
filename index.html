@@ -821,6 +821,32 @@ table.dt thead th{z-index:3}
 table.ca1 th.fx1,table.ca1 th.fx2{z-index:6}
 table.dt tfoot td{z-index:3}
 html:not(.dark) .sp-in img,html:not(.dark) .topbar img{mix-blend-mode:multiply}
+
+/* ---------- Documents d'aide ---------- */
+.side .res-grp{margin-top:4px}
+.side .nav.res{gap:12px;text-decoration:none;padding-right:8px}
+.side .nav.res .nv-l{display:flex;flex-direction:column;line-height:1.2;flex:1;min-width:0}
+.side .nav.res .nv-l b{font-weight:620;font-size:13px;white-space:nowrap}
+.side .nav.res .nv-l small{font-size:10.5px;color:var(--ink-3);font-weight:500;letter-spacing:.02em}
+.side .nav .nv-ic.r-pdf{color:#fff;border-color:#9E2219;background:linear-gradient(155deg,#F0745F 0%,#D33A2C 50%,#A6231A 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 4px rgba(90,10,5,.28),0 8px 16px -7px rgba(179,38,30,.7)}
+.side .nav .nv-ic.r-ppt{color:#fff;border-color:#B8571A;background:linear-gradient(155deg,#FFB257 0%,#EE7A1E 50%,#C4561A 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -3px 4px rgba(110,40,0,.28),0 8px 16px -7px rgba(230,121,0,.7)}
+.side .nav .nv-ic.r-pdf svg,.side .nav .nv-ic.r-ppt svg{filter:drop-shadow(0 1px 1px rgba(60,10,0,.4))}
+.r-dl{display:grid;place-items:center;flex:none;width:22px;height:22px;margin-left:-4px;border-radius:8px;color:var(--ink-3);transition:color .2s,background .2s,transform .3s var(--spring)}
+.r-dl svg.i{width:15px;height:15px}
+.side .nav.res:hover .r-dl{color:#fff;background:linear-gradient(180deg,#F79B2E,#D46F00);transform:translateY(1px)}
+.side .nav.res:hover .r-dl svg{animation:bob 1s ease-in-out infinite}
+.nav.res.loading .r-dl svg,.ih-rl.loading .r-dl svg{animation:sp .8s linear infinite}
+body.side-mini .side:not(:hover) .r-dl,body.side-mini .side.hold .r-dl{opacity:0}
+.ih-res{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:14px;font-size:12px;color:#E8CDB8}
+.ih-res>span{margin-right:2px}
+.ih-rl{display:inline-flex;align-items:center;gap:8px;padding:5px 10px 5px 5px;border-radius:999px;text-decoration:none;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);transition:background .2s,transform .2s var(--ease),border-color .2s}
+.ih-rl:hover{background:rgba(255,255,255,.16);border-color:rgba(255,180,92,.6);transform:translateY(-1px)}
+.ih-rl .nv-ic{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;color:#fff}
+.ih-rl .nv-ic svg.i{width:13px;height:13px}
+.ih-rl .nv-ic.r-pdf{background:linear-gradient(155deg,#F0745F,#B3261E)}.ih-rl .nv-ic.r-ppt{background:linear-gradient(155deg,#FFB257,#D46F00)}
+.ih-rl .nv-l b{font-weight:650;font-size:12px}.ih-rl .nv-l small{display:none}
+.ih-rl .r-dl{width:auto;height:auto;color:#FFC98F}.ih-rl .r-dl svg.i{width:13px;height:13px}
+html.dark .side .nav.res .nv-l small{color:var(--ink-3)}
 </style>
 </head>
 <body>
@@ -21225,6 +21251,8 @@ const ICONS = {
   pin: '<path d="M12 17v5"/><path d="M9 3h6l-1 6 3.5 3.5a1 1 0 0 1-.7 1.7H7.2a1 1 0 0 1-.7-1.7L10 9z"/>',
   collapse: '<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M9 4v16"/><path d="m16 10-2 2 2 2"/>',
   x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  book: '<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M8 7h8M8 11h6"/>',
+  slides: '<rect x="2.5" y="3.5" width="19" height="13" rx="2"/><path d="M12 16.5V21M8 21h8"/><path d="M7 12l3-3 2.5 2.5L17 7"/>',
   sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
   moon: '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
   sms: '<path d="M21 12a8.5 8.5 0 0 1-12.2 7.6L3.5 21l1.5-4.7A8.5 8.5 0 1 1 21 12z"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01"/>'
@@ -21329,6 +21357,8 @@ const DEFAULT_CONFIG = {
   access: { required: false, secret: null, hours: 10 },
   admin: { secret: null },
   identity: { company: 'GTA ASSURANCES', logo: null, signature: 'Conçu par Komi Akée KOLOU', showSignature: true },
+  /* Documents d'aide déposés sur GitHub à côté d'index.html (téléchargeables depuis le menu et la page d'import) */
+  resources: { guide: 'GUIDE UTILISATEUR.pdf', slides: "SLIDE DE PRISE EN MAIN DE L'OUTIL.pptx" },
   banner: { active: false, text: '', level: 'info' },
   referentiel: { points: null, branches: null },
   rules: { mesure: 'CA_ENC_NET', troRouge: 0.8, troVert: 1.0, baisse: -0.10, concentration: 0.20, grosseAffaire: 0.10, encaissement: 0.70, budgetMin: 0.002, inactivite: 20 },
@@ -22715,13 +22745,33 @@ function renderSide() {
   const mini = document.body.classList.contains('side-mini');
   const lbl = mini ? 'Épingler le menu' : 'Réduire le menu';
   $('#side').innerHTML = `<span class="ind" aria-hidden="true"></span>` + NAV.map(n => n.grp ? `<div class="grp">${n.grp}</div>` : `<button class="nav ${S.view === n.id ? 'active' : ''}" data-go="${n.id}" title="${n.l}"><span class="nv-ic">${ic(n.i)}${n.id === 'qualite' && q ? '<i class="nv-dot"></i>' : ''}</span><span class="nv-l">${n.l}</span>${n.id === 'qualite' && S.R ? (q ? `<span class="badge">${q}</span>` : `<span class="badge ok">OK</span>`) : ''}</button>`).join('') +
-    `<div class="side-end"><button class="nav side-pin" id="sideToggle" type="button" aria-pressed="${!mini}" title="${lbl}"><span class="nv-ic">${ic(mini ? 'pin' : 'collapse')}</span><span class="nv-l">${lbl}</span></button>
+    `<div class="side-end"><div class="grp res-grp">Aide et formation</div>${resLinks()}<button class="nav side-pin" id="sideToggle" type="button" aria-pressed="${!mini}" title="${lbl}"><span class="nv-ic">${ic(mini ? 'pin' : 'collapse')}</span><span class="nv-l">${lbl}</span></button>
     <div class="side-foot"><span data-company>${esc(CFG.identity.company)}</span><br>${APP_NAME} v${VERSION}<br>Fichiers traités sur ce poste${SIG() ? `<span class="sig">${esc(SIG())}</span>` : ''}</div></div>`;
   $('#sideToggle').onclick = toggleSide;
   moveInd();
   const tb = $('#tbPeriod');
   if (S.R) { tb.className = 'tb-arrete'; tb.innerHTML = `<i></i><span>${esc(S.R.ctx.label)} · exercice ${S.R.ctx.N}${S.R.ctx.interLabel ? ' · ' + esc(S.R.ctx.interLabel) : ''}</span>`; } else { tb.className = 'tb-arrete off'; tb.innerHTML = '<i></i><span>Aucune donnée chargée</span>'; }
 }
+/* ---------- Documents d'aide : guide (PDF) et support de formation (PowerPoint) ---------- */
+const RES = { guide: { t: 'Guide utilisateur', f: 'PDF', i: 'book', c: 'r-pdf' }, slides: { t: 'Support de formation', f: 'PowerPoint', i: 'slides', c: 'r-ppt' } };
+const resName = k => ((CFG && CFG.resources) || DEFAULT_CONFIG.resources)[k];
+function resLinks(cls = 'nav res') {
+  return Object.entries(RES).map(([k, r]) => `<a class="${cls}" href="${encodeURI(resName(k))}" data-res="${k}" title="Télécharger : ${esc(resName(k))}"><span class="nv-ic ${r.c}">${ic(r.i)}</span><span class="nv-l"><b>${r.t}</b><small>${r.f} · télécharger</small></span><span class="r-dl">${ic('download')}</span></a>`).join('');
+}
+/* Téléchargement : vérifie d'abord que le fichier est bien en ligne, sinon message clair (pas de page 404) */
+document.addEventListener('click', async e => {
+  const a = e.target.closest('a[data-res]'); if (!a) return;
+  e.preventDefault(); const k = a.dataset.res, name = resName(k), url = encodeURI(name);
+  if (location.protocol === 'file:') return toast('Le téléchargement fonctionne depuis l\'adresse officielle de l\'outil.', 'err');
+  a.classList.add('loading');
+  try {
+    const r = await fetch(url, { method: 'HEAD', cache: 'no-store' });
+    if (!r.ok) throw new Error(r.status);
+    const t = document.createElement('a'); t.href = url; t.download = name; document.body.appendChild(t); t.click(); t.remove();
+    toast(`Téléchargement : ${name}`);
+  } catch (_) { toast(`Le document « ${name} » n'est pas encore disponible. Contactez l'administrateur.`, 'err'); }
+  finally { a.classList.remove('loading'); }
+});
 /* Indicateur glissant de l'onglet actif */
 let lastIndY = null;
 function moveInd() {
@@ -22899,6 +22949,7 @@ function vImport() {
       <div class="ih-k">Étape 1 sur 3</div>
       <h2>Import des données</h2>
       <p>Déposez les trois fichiers, ensemble ou un par un. Leur nature et l'exercice sont reconnus automatiquement.</p>
+      <div class="ih-res"><span>Première utilisation ?</span>${resLinks('ih-rl')}</div>
       <ol class="ih-steps">${steps.map(([l], i) => `<li class="${i === 0 ? 'on' : ''}"><b>${i + 1}</b><span>${l}</span></li>`).join('')}</ol>
     </div>
     <div class="ih-cta">
