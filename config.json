@@ -1,7 +1,7 @@
 {
  "app": "GTA-Analyse-CA",
- "version": 23,
- "updatedAt": "2026-12-05T18:40:26.999Z",
+ "version": 24,
+ "updatedAt": "2026-12-05T19:00:15.996Z",
  "status": {
   "mode": "actif",
   "from": "",
@@ -415,12 +415,6 @@
     "nom": "Le COURTIER",
     "sec": "COURTAGE",
     "canal": "Courtiers"
-   },
-   {
-    "code": 5000,
-    "nom": "MODESTE",
-    "sec": "COURTAGE",
-    "canal": "Courtiers"
    }
   ],
   "branches": [
@@ -542,6 +536,10 @@
   },
   {
    "at": "2026-12-05T18:40:26.999Z",
+   "what": "Modification : référentiel"
+  },
+  {
+   "at": "2026-12-05T19:00:15.996Z",
    "what": "Modification : référentiel"
   }
  ]
