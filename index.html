@@ -21092,7 +21092,7 @@ const MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août'
 const MOIS_C = ['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
 const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 const NB = ' ';
-const VERSION = '1.0';
+const VERSION = '1.1';
 const APP_NAME = 'Analyse du chiffre d\'affaires';
 
 function fInt(v) {
@@ -21504,7 +21504,34 @@ function parseBudget(det) {
     }
   }
   if (!lines.size) throw new Error('Aucune ligne de budget reconnue (code dans la première colonne, montants mensuels sous les mois).');
-  return { lines, blocks, total: [...lines.values()].reduce((a, l) => a + l.v.reduce((x, y) => x + y, 0), 0) };
+  return { lines, blocks, total: [...lines.values()].reduce((a, l) => a + l.v.reduce((x, y) => x + y, 0), 0), branches: parseBudgetBranches(det.wb) };
+}
+/* Budget par branche : la feuille est repérée n'importe où dans le classeur par la cellule « BRANCHE »
+   suivie, juste à sa droite, d'une cellule « PRÉVISIONS… ». Les lignes ou colonnes insérées avant le tableau sont donc sans effet.
+   Sous l'en-tête : une ligne « DIRECT » puis « COURTAGE / COURTIER » ouvre chaque section ; les lignes « Total … » sont ignorées. */
+function parseBudgetBranches(wb) {
+  for (const name of wb.SheetNames) {
+    const aoa = aoaOf(wb.Sheets[name]);
+    for (let i = 0; i < aoa.length; i++) {
+      const r = aoa[i] || [];
+      const j = r.findIndex((c, x) => /^branches?$/.test(nk(c)) && nk(r[x + 1]).startsWith('prevision'));
+      if (j < 0) continue;
+      const out = { sheet: name, DIRECT: {}, COURTAGE: {}, ALL: {}, labels: { DIRECT: {}, COURTAGE: {}, ALL: {} }, tot: { DIRECT: 0, COURTAGE: 0, ALL: 0 }, n: 0, entete: String(r[j + 1]).trim() };
+      let sec = null;
+      for (let k = i + 1; k < aoa.length; k++) {
+        const row = aoa[k] || [], lab = row[j] == null ? '' : String(row[j]), key = nk(lab);
+        if (!key) continue;
+        if (key === 'direct') { sec = 'DIRECT'; continue; }
+        if (key === 'courtage' || key === 'courtier' || key === 'courtiers') { sec = 'COURTAGE'; continue; }
+        if (key.startsWith('total')) continue;
+        if (/^branches?$/.test(key)) break;                       // un second tableau commence
+        const v = row[j + 1] == null || row[j + 1] === '' ? 0 : num(row[j + 1]), S_ = sec || 'ALL';
+        out[S_][key] = (out[S_][key] || 0) + v; out.labels[S_][key] = lab; out.tot[S_] += v; out.n++;
+      }
+      if (out.n) return out;
+    }
+  }
+  return null;
 }
 
 /* ==========================================================================
@@ -21573,9 +21600,20 @@ function compute(D, P) {
   const pts = refPoints().filter(p => !sel || sel.has(p.code)).map(p => Object.assign({}, p, { flags: [] }));
   const byCode = new Map(); pts.forEach(p => { if (p.code != null) byCode.set(p.code, p); });
   const seen = new Map();
-  for (const r of rowsN.concat(rowsN1)) if (r.code != null && !byCode.has(r.code) && !seen.has(r.code)) seen.set(r.code, { code: r.code, nom: r.nom, sec: r.sec, canal: canalOf(r.nom, r.sec), flags: ['Nouveau code'], nouveau: true });
-  if (B) for (const l of B.lines.values()) if (!byCode.has(l.code) && !seen.has(l.code)) seen.set(l.code, { code: l.code, nom: l.nom, sec: l.sec, canal: canalOf(l.nom, l.sec), flags: ['Code du budget hors référentiel'], nouveau: true });
-  for (const p of seen.values()) { pts.push(p); byCode.set(p.code, p); }
+  /* 1) Apporteur ajouté par insertion de ligne(s) dans le budget : repris automatiquement, sans validation de l'administrateur,
+        et placé juste après l'apporteur qui le précède dans le fichier budget */
+  if (B) {
+    const prev = { DIRECT: null, COURTAGE: null };
+    for (const l of B.lines.values()) {
+      if (byCode.has(l.code)) { prev[l.sec] = byCode.get(l.code); continue; }
+      const p = { code: l.code, nom: l.nom, sec: l.sec, canal: canalOf(l.nom, l.sec), flags: ['Nouvel apporteur'], nouveau: true, viaBudget: true };
+      let i = prev[l.sec] ? pts.indexOf(prev[l.sec]) + 1 : -1;
+      if (i < 0) { i = pts.findIndex(q => q.sec === l.sec); if (i < 0) i = pts.length; }
+      pts.splice(i, 0, p); byCode.set(l.code, p); seen.set(l.code, p); prev[l.sec] = p;
+    }
+  }
+  /* 2) Code présent seulement dans les émissions (ni au référentiel ni au budget) : ajouté en fin de section */
+  for (const r of rowsN.concat(rowsN1)) if (r.code != null && !byCode.has(r.code) && !seen.has(r.code)) { const p = { code: r.code, nom: r.nom, sec: r.sec, canal: canalOf(r.nom, r.sec), flags: ['Nouveau code'], nouveau: true }; seen.set(r.code, p); pts.push(p); byCode.set(r.code, p); }
   ctx.nouveaux = [...seen.values()];
   ctx.interLabel = sel ? (pts.length <= 3 ? pts.map(p => p.nom).join(', ') : pts.length + ' intermédiaires') : null;
 
@@ -21621,15 +21659,17 @@ function compute(D, P) {
   /* Bloc 2 et 3 : branches */
   const brs = refBranches().slice();
   for (const r of rowsN.concat(rowsN1)) if (!brs.includes(r.br)) brs.push(r.br);
+  /* Branches présentes au budget mais inconnues des émissions : ajoutées pour que le total des prévisions reste juste */
+  const bbud = (B && B.branches) || null;
+  if (bbud) for (const S_ of ['DIRECT', 'COURTAGE', 'ALL']) for (const [key, lab] of Object.entries(bbud.labels[S_])) if (!brs.some(b => nk(b) === key)) { brs.push(lab); (R.brAjout = R.brAjout || []).push(lab); }
   const bz = () => ({ cumN: 0, cumN1: 0, perN: 0, perN1: 0, anN: 0, renN: 0, anN1: 0, renN1: 0 });
   const bacc = { DIRECT: new Map(), COURTAGE: new Map() };
   for (const s of ['DIRECT', 'COURTAGE']) brs.forEach(b => bacc[s].set(b, bz()));
   for (const r of rowsN) { const a = bacc[r.sec].get(r.br), v = VAL(r); if (inR(r.d, cN)) { a.cumN += v; if (r.an) a.anN += v; else a.renN += v; } if (inR(r.d, rN)) a.perN += v; }
   for (const r of rowsN1) { const a = bacc[r.sec].get(r.br), v = VAL(r); if (inR(r.d, cN1)) { a.cumN1 += v; if (r.an) a.anN1 += v; else a.renN1 += v; } if (inR(r.d, rN1)) a.perN1 += v; }
-  const bbud = (B && B.branches) || null;
   const block2 = {};
   for (const sec of ['DIRECT', 'COURTAGE']) {
-    const rows = brs.map(b => { const a = bacc[sec].get(b); const H = bbud && bbud[sec] ? (bbud[sec][b] ?? null) : null; return { br: b, C: a.cumN1, E: a.cumN, H, J: a.perN1, K: a.perN }; });
+    const rows = brs.map(b => { const a = bacc[sec].get(b); const H = bbud && Object.keys(bbud[sec]).length ? (bbud[sec][nk(b)] ?? null) : null; return { br: b, C: a.cumN1, E: a.cumN, H, J: a.perN1, K: a.perN }; });
     const tot = { br: sec === 'DIRECT' ? 'Total Direct' : 'Total Courtier', total: true, C: sum(rows, r => r.C), E: sum(rows, r => r.E), H: rows.some(r => r.H != null) ? sum(rows, r => r.H) : null, J: sum(rows, r => r.J), K: sum(rows, r => r.K) };
     const rat = o => { o.D = ratio(o.C, tot.C); o.F = ratio(o.E, tot.E); o.G = ratio(o.E - o.C, o.C); o.I = o.H ? o.E / o.H : null; o.L = ratio(o.K - o.J, o.J); };
     rows.forEach(rat); rat(tot);
@@ -21637,6 +21677,7 @@ function compute(D, P) {
   }
   const tg = { br: 'TOTAL GENERAL', total: true }; for (const k of ['C', 'E', 'J', 'K']) tg[k] = block2.DIRECT.tot[k] + block2.COURTAGE.tot[k];
   tg.H = block2.DIRECT.tot.H != null || block2.COURTAGE.tot.H != null ? (block2.DIRECT.tot.H || 0) + (block2.COURTAGE.tot.H || 0) : null;
+  if (tg.H == null && bbud && bbud.n && Object.keys(bbud.ALL).length) tg.H = bbud.tot.ALL;   // feuille sans sections : total général seulement
   tg.G = ratio(tg.E - tg.C, tg.C); tg.I = tg.H ? tg.E / tg.H : null; tg.L = ratio(tg.K - tg.J, tg.J);
   block2.TG = tg; block2.NET = { C: all.E, E: all.I };
   R.block2 = block2;
@@ -21740,6 +21781,25 @@ function buildTables(R, D, x) {
   const erows = [...gp.entries()].map(([kk, rs]) => Object.assign(encRow(kk, rs), { sec: rs[0].sec === 'DIRECT' ? 'Direct' : 'Courtage' })).sort((a, b) => b.reste - a.reste);
   Tb.encPoints = T('encPoints', 'Encaissements par point de vente et courtier', [{ k: 'k', l: 'Point de vente / courtier', t: 'txt' }, { k: 'sec', l: 'Section', t: 'txt' }, { k: 'ttc', l: 'Primes TTC émises', t: 'xof' }, { k: 'enc', l: 'Encaissé', t: 'xof' }, { k: 't', l: 'Taux d\'encaissement', t: 'pct' }, { k: 'reste', l: 'Reste à payer', t: 'xof' }], erows,
     { total: Object.assign(encRow('Total', eN), { sec: '' }), source: 'PRIME_TTC et MONT_ENCAIS ; reste à payer = TTC − encaissé', enc: 't' });
+  /* Encaissements par canal, par section (Direct / Courtage), par branche et section */
+  const canalR = r => { const p = r.code != null ? x.byCode.get(r.code) : null; return (p && p.canal) || canalOf(r.nom, r.sec); };
+  const encCols = first => [{ k: 'k', l: first, t: 'txt' }, { k: 'ttc', l: 'Primes TTC émises', t: 'xof' }, { k: 'enc', l: 'Encaissé', t: 'xof' }, { k: 't', l: 'Taux d\'encaissement', t: 'pct' }, { k: 'reste', l: 'Reste à payer', t: 'xof' }, { k: 'p', l: 'Part de l\'encaissé', t: 'pct' }];
+  const encTot = sum(eN, r => r.enc), withP = o => Object.assign(o, { p: ratio(o.enc, encTot) });
+  const gcn = groupBy(eN, canalR), cnOrder = ['Bureaux directs', 'Agents généraux', 'Bancassurance', 'Courtiers'];
+  const cnKeys = cnOrder.filter(c_ => gcn.has(c_)).concat([...gcn.keys()].filter(c_ => !cnOrder.includes(c_)));
+  Tb.encCanaux = T('encCanaux', 'Encaissements par canal de distribution', encCols('Canal'), cnKeys.map(c_ => withP(encRow(c_, gcn.get(c_)))),
+    { total: withP(encRow('Total', eN)), source: 'Cumul de l\'exercice. PRIME_TTC et MONT_ENCAIS ; reste à payer = TTC − encaissé.', enc: 't' });
+  Tb.encSections = T('encSections', 'Encaissements par section', encCols('Section'), [['DIRECT', 'Direct'], ['COURTAGE', 'Courtage']].map(([s_, l_]) => withP(encRow(l_, eN.filter(r => r.sec === s_)))),
+    { total: withP(encRow('Total', eN)), source: 'Cumul de l\'exercice. Section selon CODTYPIN.', enc: 't' });
+  const gbs = groupBy(eN, r => brLabel(r.br));
+  const bsRows = [...gbs.entries()].map(([kk, rs]) => { const d_ = encRow('', rs.filter(r => r.sec === 'DIRECT')), c_ = encRow('', rs.filter(r => r.sec === 'COURTAGE')), t_ = encRow(kk, rs);
+    return { k: kk, dTtc: d_.ttc, dEnc: d_.enc, dT: d_.t, cTtc: c_.ttc, cEnc: c_.enc, cT: c_.t, ttc: t_.ttc, enc: t_.enc, t: t_.t }; }).sort((a, b) => b.enc - a.enc);
+  const tD = encRow('', eN.filter(r => r.sec === 'DIRECT')), tC = encRow('', eN.filter(r => r.sec === 'COURTAGE')), tT = encRow('Total', eN);
+  Tb.encBrSec = T('encBrSec', 'Encaissements par branche et par section', [{ k: 'k', l: 'Branche', t: 'txt' },
+    { k: 'dTtc', l: 'Direct : TTC émis', t: 'xof' }, { k: 'dEnc', l: 'Direct : encaissé', t: 'xof' }, { k: 'dT', l: 'Direct : taux', t: 'pct' },
+    { k: 'cTtc', l: 'Courtage : TTC émis', t: 'xof' }, { k: 'cEnc', l: 'Courtage : encaissé', t: 'xof' }, { k: 'cT', l: 'Courtage : taux', t: 'pct' },
+    { k: 'ttc', l: 'Total : TTC émis', t: 'xof' }, { k: 'enc', l: 'Total : encaissé', t: 'xof' }, { k: 't', l: 'Total : taux', t: 'pct' }], bsRows,
+    { total: { k: 'Total', dTtc: tD.ttc, dEnc: tD.enc, dT: tD.t, cTtc: tC.ttc, cEnc: tC.enc, cT: tC.t, ttc: tT.ttc, enc: tT.enc, t: tT.t }, source: 'Cumul de l\'exercice ; taux d\'encaissement = encaissé / primes TTC émises.', enc: 't' });
   const gb = groupBy(eN, r => brLabel(r.br));
   Tb.encBranches = T('encBranches', 'Encaissements par branche', [{ k: 'k', l: 'Branche', t: 'txt' }, { k: 'ttc', l: 'Primes TTC émises', t: 'xof' }, { k: 'enc', l: 'Encaissé', t: 'xof' }, { k: 't', l: 'Taux d\'encaissement', t: 'pct' }, { k: 'reste', l: 'Reste à payer', t: 'xof' }],
     [...gb.entries()].map(([kk, rs]) => encRow(kk, rs)).sort((a, b) => b.ttc - a.ttc), { total: encRow('Total', eN), source: 'Cumul de l\'exercice', enc: 't' });
@@ -21796,15 +21856,24 @@ function qualityChecks(D, R, x) {
   const Q = [], rowsN = D.n.rows, rowsN1 = D.n1 ? D.n1.rows : [];
   const det = rs => rs.slice(0, 500).map(r => ({ l: r.l, code: r.code ?? '–', nom: r.nom, br: brLabel(r.br), d: fDate(r.d), ca: VAL(r) }));
   const add = (lvl, label, n, expl, rows) => Q.push({ lvl, label, n, expl, rows: rows || [] });
-  const nv = R.ctx.nouveaux.filter(p => !p.flags.includes('Code du budget hors référentiel'));
+  const nv = R.ctx.nouveaux.filter(p => !p.viaBudget);
   add('warn', 'Codes apporteurs absents du référentiel', nv.length, nv.length ? 'Ajoutés automatiquement en fin de section : ' + nv.map(p => `${p.code} ${p.nom}`).join(', ') + '. À intégrer au référentiel (espace administrateur).' : 'Tous les codes des émissions figurent au référentiel.');
   const hb = R.block1.DIRECT.rows.concat(R.block1.COURTAGE.rows).filter(r => r.flags.includes('Hors budget'));
   add('warn', 'Apporteurs avec production mais sans budget', hb.length, hb.length ? 'Pris en compte dans les totaux et signalés « Hors budget » : ' + hb.map(r => r.nom).join(', ') + '.' : 'Tous les apporteurs actifs ont un budget.');
   const nc = R.block1.DIRECT.rows.concat(R.block1.COURTAGE.rows).filter(r => r.flags.includes('Code non attribué'));
   add('info', 'Apporteurs du référentiel sans code', nc.length, nc.length ? nc.map(r => r.nom).join(', ') + ' : aucune production ne peut leur être rattachée tant qu\'un code n\'est pas attribué.' : '');
   if (D.budget) {
-    const bh = R.ctx.nouveaux.filter(p => p.flags.includes('Code du budget hors référentiel'));
-    add('warn', 'Codes du budget absents du référentiel', bh.length, bh.map(p => `${p.code} ${p.nom}`).join(', '));
+    const bh = R.ctx.nouveaux.filter(p => p.viaBudget);
+    add('info', 'Nouveaux apporteurs ajoutés dans le budget', bh.length, bh.length ? 'Intégrés automatiquement au tableau, à leur place dans le budget : ' + bh.map(p => `${p.code} ${p.nom}`).join(', ') + '.' : 'Aucun nouvel apporteur dans le budget.');
+    const BB = D.budget.branches;
+    if (!BB) add('info', 'Budget par branche', 1, 'Aucune feuille de budget par branche trouvée (en-têtes « BRANCHE » et « PRÉVISIONS BUDGÉTAIRES » côte à côte) : la colonne Prévisions budgétaires du tableau par branche reste vide.');
+    else {
+      const bs = { DIRECT: 0, COURTAGE: 0 }; for (const l of D.budget.lines.values()) bs[l.sec] += l.v.reduce((a, b) => a + b, 0);
+      const ec = ['DIRECT', 'COURTAGE'].filter(s_ => Object.keys(BB[s_]).length && Math.abs(BB.tot[s_] - bs[s_]) > Math.max(1000, 0.0001 * bs[s_]));
+      add(ec.length ? 'warn' : 'info', 'Budget par branche cohérent avec le budget par apporteur', ec.length, ec.length ? ec.map(s_ => `${s_ === 'DIRECT' ? 'Direct' : 'Courtage'} : ${fInt(BB.tot[s_])} par branche contre ${fInt(bs[s_])} par apporteur`).join(' ; ') + '.' : `Feuille « ${BB.sheet} » : ${BB.n} lignes lues ; totaux identiques au budget par apporteur.`);
+      const na = R.brAjout || [];
+      add(na.length ? 'warn' : 'info', 'Branches du budget absentes des émissions', na.length, na.length ? 'Libellé à vérifier (ajouté en fin de tableau) : ' + na.map(brLabel).join(', ') + '.' : 'Toutes les branches du budget correspondent à une branche des émissions.');
+    }
     const sp = R.block1.DIRECT.rows.concat(R.block1.COURTAGE.rows).filter(r => r.flags.includes('Sans production'));
     add('info', 'Apporteurs budgétés sans production sur le cumul', sp.length, sp.map(r => r.nom).join(', '));
   } else add('info', 'Budget non chargé', 1, 'Les taux de réalisation (TRO) ne peuvent pas être calculés.');
@@ -22214,7 +22283,7 @@ async function exportWorkbook(R) {
   analysisSheet(wb, 'Mensuel', R, ['mensuel'], 'Évolution mensuelle du chiffre d\'affaires');
   analysisSheet(wb, 'Canaux et branches', R, ['canaux', 'branches'], 'Canaux de distribution et branches');
   analysisSheet(wb, 'AN et renouvellements', R, ['anren', 'avenants'], 'Affaires nouvelles et renouvellements');
-  analysisSheet(wb, 'Encaissements', R, ['encPoints', 'encBranches', 'encAge', 'reporte'], 'Encaissements et CA reporté');
+  analysisSheet(wb, 'Encaissements', R, ['encCanaux', 'encSections', 'encBrSec', 'encPoints', 'encBranches', 'encAge', 'reporte'], 'Encaissements et CA reporté');
   analysisSheet(wb, 'Apporteurs', R, ['classement', 'concentration', 'grosses', 'commissions', 'annulations'], 'Apporteurs : réalisation, concentration et commissions');
   const q = { title: 'Contrôle qualité des données', cols: [{ k: 'lvl', l: 'Niveau', t: 'txt' }, { k: 'label', l: 'Contrôle', t: 'txt' }, { k: 'n', l: 'Nombre', t: 'int' }, { k: 'expl', l: 'Commentaire', t: 'txt' }], rows: R.Q.map(x => ({ lvl: x.n ? ({ crit: 'Critique', warn: 'Attention', info: 'Information' })[x.lvl] : 'Conforme', label: x.label, n: x.n, expl: x.expl })) };
   const wq = wb.addWorksheet('Contrôle qualité'); xlHeader(wb, wq, 'Contrôle qualité des données', R.ctx.company, 4); xlTable(wq, 5, q); wq.getColumn(4).width = 90; wq.getColumn(4).alignment = { wrapText: true };
@@ -22269,8 +22338,14 @@ function genTexts(R) {
   t.canaux = `${cn[0].cn} ${cn[0].cn.endsWith('s') ? 'constituent' : 'constitue'} le premier canal avec ${fPct(cn[0].part)} du chiffre d'affaires cumulé (${fPctS(cn[0].v)} sur un an). ` + cn.slice(1).map(o => `${o.cn} : ${fPct(o.part)} (${fPctS(o.v)})`).join(' ; ') + '.' +
     (k.hasBudget ? ` En termes de réalisation, ${frList(cn.filter(o => o.tro != null).map(o => `${o.cn.toLowerCase()} ${fPct(o.tro, 0)}`))}.` : '');
   if (k.hasBudget && k.rank?.length) {
+    /* Une seule population pour les comptes et les noms cités : les apporteurs ayant un budget cumulé à date */
     const all = k.rankAll || k.rank, ok = all.filter(r => r.M >= ru.troVert), low = all.filter(r => r.M < ru.troRouge);
-    t.classement = `${ok.length} ${plural(ok.length, 'apporteur')} sur ${all.length} ${ok.length > 1 ? 'atteignent ou dépassent' : 'atteint ou dépasse'} leur objectif cumulé, avec en tête ${frList(k.rank.slice(0, 3).map(r => `${r.k} (${fPct(r.M, 0)})`))}.` + (low.length ? ` À l'inverse, ${low.length} ${plural(low.length, 'apporteur réalise', 'apporteurs réalisent')} moins de ${fPct(ru.troRouge, 0)} de leur budget, notamment ${frList(low.slice(-3).reverse().map(r => `${r.k} (${fPct(r.M, 0)})`))}.` : '');
+    const tous = R.block1.DIRECT.rows.concat(R.block1.COURTAGE.rows).filter(r => !r.instance), sansB = tous.filter(r => !(r.L > 0));
+    const nSC = sansB.filter(r => r.code == null).length, nHB = sansB.filter(r => r.code != null && r.flags.includes('Hors budget')).length, nAut = sansB.length - nSC - nHB;
+    const motifs = [nHB ? `${nHB} hors budget` : '', nSC ? `${nSC} sans code` : '', nAut ? `${nAut} sans budget sur la période` : ''].filter(Boolean);
+    t.classement = `Sur les ${tous.length} apporteurs du tableau, ${all.length} ${all.length > 1 ? 'disposent' : 'dispose'} d'un budget à date${sansB.length ? ` (${sansB.length} ${plural(sansB.length, 'exclu')} du taux de réalisation : ${frList(motifs)})` : ''}. ` +
+      (ok.length ? `${ok.length} ${ok.length > 1 ? 'atteignent ou dépassent leur' : 'atteint ou dépasse son'} objectif cumulé, avec en tête ${frList(ok.slice(0, 3).map(r => `${r.k} (${fPct(r.M, 0)})`))}.` : 'Aucun n\'atteint son objectif cumulé.') +
+      (low.length ? ` À l'inverse, ${low.length} ${low.length > 1 ? 'réalisent' : 'réalise'} moins de ${fPct(ru.troRouge, 0)} de ${low.length > 1 ? 'leur' : 'son'} budget, notamment ${frList(low.slice(-3).reverse().map(r => `${r.k} (${fPct(r.M, 0)})`))}.` : '');
   }
   const br = T_.branches.rows;
   t.branches = `${brLabel(br[0].br)} reste la première branche avec ${fPct(br[0].part)} du chiffre d'affaires (${XM(br[0].N)}, ${fPctS(br[0].v)}), suivie de ${frList(br.slice(1, 3).map(o => `${o.br} (${fPct(o.part)}, ${fPctS(o.v)})`))}.` +
@@ -22885,7 +22960,7 @@ function dropHTML(k, v, i) {
   let body;
   if (!d) body = `<div class="well"><span class="w-ic">${ic('upload')}</span><span class="w-t"><b>Glissez le fichier ici</b><span>ou <u>parcourez vos dossiers</u></span></span><small>.xlsx · .xls</small></div>`;
   else {
-    const st = k === 'budget' ? [['Apporteurs', d.lines.size], ['Blocs', d.blocks], ['Budget annuel', `${fNum(d.total / 1e6, 1)} M`]]
+    const st = k === 'budget' ? [['Apporteurs', d.lines.size], ['Par branche', d.branches ? `Oui (${d.branches.n})` : 'Non'], ['Blocs', d.blocks], ['Budget annuel', `${fNum(d.total / 1e6, 1)} M`]]
       : [['Lignes', fInt(d.rows.length)], ['Exercice', d.year], ['Arrêté', fDate(d.arrete)], ['CA', `${fNum(sum(d.rows.filter(r => r.y === d.year), VAL) / 1e6, 1)} M`]];
     body = `<div class="well filled"><div class="f-name"><span class="f-ic">${ic('xls')}</span><span class="f-n" title="${esc(f.name)}">${esc(f.name)}</span><button class="f-x" type="button" data-clear="${k}" title="Retirer ce fichier" aria-label="Retirer ce fichier">${ic('x')}</button></div>
       <div class="f-stats">${st.map(([l, x]) => `<div><span>${l}</span><b>${x}</b></div>`).join('')}</div></div>`;
@@ -23060,7 +23135,7 @@ const ATABS = [
   { id: 'branches', l: 'Branches', items: [{ tbl: 'branches', ch: 'branches', p: ['branches'] }] },
   { id: 'anren', l: 'AN et renouvellements', items: [{ tbl: 'anren', ch: 'anren', p: ['anren'] }, { tbl: 'avenants', p: ['avenants'] }] },
   { id: 'mensuel', l: 'Évolution mensuelle', items: [{ ch: 'trajectoire' }, { tbl: 'mensuel', ch: 'mensuel', p: ['mensuel', 'trajectoire'] }] },
-  { id: 'encaissements', l: 'Encaissements', items: [{ tbl: 'encBranches', p: ['encaissements'] }, { tbl: 'encAge', ch: 'encAge' }, { tbl: 'encPoints' }, { tbl: 'reporte', p: ['reporte'] }] },
+  { id: 'encaissements', l: 'Encaissements', items: [{ tbl: 'encCanaux', p: ['encaissements'] }, { tbl: 'encSections' }, { tbl: 'encBrSec' }, { tbl: 'encBranches' }, { tbl: 'encAge', ch: 'encAge' }, { tbl: 'encPoints' }, { tbl: 'reporte', p: ['reporte'] }] },
   { id: 'concentration', l: 'Concentration', items: [{ tbl: 'concentration', ch: 'concentration', p: ['concentration'] }, { tbl: 'grosses', p: ['grosses'] }, { tbl: 'commissions' }, { tbl: 'annulations', p: ['annulations'] }] }
 ];
 function vAnalyses() {
